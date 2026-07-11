@@ -1,0 +1,8 @@
+Now, please provide a VBA code to send emails through Outlook with the following requirements:
+The recipient email addresses are listed in Column C.
+The file paths for the PDF attachments are listed in Column F.
+Each email should include:
+A personalized greeting using the customer name from Column B.
+A relevant subject line.
+A customized email body that includes the customer’s name.
+The VBA code should loop through each row, attach the corresponding PDF file from Column F, and send the email to the address in Column C using Outlook.

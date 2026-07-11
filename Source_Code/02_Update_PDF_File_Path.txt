@@ -1,0 +1,57 @@
+Option Explicit
+
+Sub GetPDFFilePaths()
+
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim i As Long
+
+    Dim customerName As String
+    Dim pdfFileName As String
+    Dim pdfFullPath As String
+    Dim selectedFolder As String
+
+    Dim fd As FileDialog
+
+    'Worksheet
+    Set ws = ThisWorkbook.Sheets(1)
+
+    'Last Row
+    lastRow = ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+
+    'Select Folder
+    Set fd = Application.FileDialog(msoFileDialogFolderPicker)
+
+    With fd
+        .Title = "Select Folder Containing Customer PDFs"
+
+        If .Show <> -1 Then
+            MsgBox "Operation Cancelled!", vbExclamation
+            Exit Sub
+        End If
+
+        selectedFolder = .SelectedItems(1)
+    End With
+
+    'Loop through customers
+    For i = 2 To lastRow
+
+        customerName = Trim(ws.Cells(i, "B").Value)
+
+        'Convert spaces to underscores to match PDF names
+        pdfFileName = Replace(customerName, " ", "_") & ".pdf"
+
+        pdfFullPath = selectedFolder & "\" & pdfFileName
+
+        'Check if file exists
+        If Dir(pdfFullPath) <> "" Then
+            ws.Cells(i, "F").Value = pdfFullPath
+        Else
+            ws.Cells(i, "F").Value = "File Not Found"
+        End If
+
+    Next i
+
+    MsgBox "PDF file paths have been added to Column F.", vbInformation
+
+End Sub

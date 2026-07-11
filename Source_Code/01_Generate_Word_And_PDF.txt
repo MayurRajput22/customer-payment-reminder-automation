@@ -1,0 +1,118 @@
+Option Explicit
+
+Sub GenerateCustomerLettersPDF()
+
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim i As Long
+
+    Dim wdApp As Object
+    Dim wdDoc As Object
+    Dim tempDoc As Object
+
+    Dim CustomerName As String
+    Dim EmailID As String
+    Dim PendingAmt As String
+    Dim DueDate As String
+
+    Dim SaveFolder As String
+    Dim FD As FileDialog
+
+    Dim rngStart As Long
+    Dim rngEnd As Long
+
+    'Worksheet
+    Set ws = ThisWorkbook.Sheets(1)
+
+    lastRow = ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+
+    'Folder Picker
+    Set FD = Application.FileDialog(msoFileDialogFolderPicker)
+
+    With FD
+        .Title = "Select Folder to Save PDFs"
+
+        If .Show <> -1 Then
+            MsgBox "Operation Cancelled!"
+            Exit Sub
+        End If
+
+        SaveFolder = .SelectedItems(1)
+    End With
+
+    'Open Word
+    On Error Resume Next
+    Set wdApp = GetObject(, "Word.Application")
+
+    If wdApp Is Nothing Then
+        Set wdApp = CreateObject("Word.Application")
+    End If
+
+    On Error GoTo 0
+
+    wdApp.Visible = True
+
+    Set wdDoc = wdApp.Documents.Add
+
+    'Generate Letters
+    For i = 2 To lastRow
+
+        CustomerName = ws.Cells(i, "B").Value
+        EmailID = ws.Cells(i, "C").Value
+        PendingAmt = ws.Cells(i, "D").Value
+        DueDate = Format(ws.Cells(i, "E").Value, "dd-mmm-yyyy")
+
+        rngStart = wdDoc.Content.End - 1
+
+        With wdDoc.Content
+
+            .InsertAfter "To," & vbCrLf
+            .InsertAfter CustomerName & vbCrLf & vbCrLf
+
+            .InsertAfter "Subject: Reminder: Pending Payment for Trainings" & vbCrLf & vbCrLf
+
+            .InsertAfter "Dear " & CustomerName & "," & vbCrLf & vbCrLf
+
+            .InsertAfter "I hope this email finds you well." & vbCrLf & vbCrLf
+
+            .InsertAfter "We would like to kindly remind you that a payment of Rs." & PendingAmt & _
+            " is currently outstanding for the Trainings we provided on " & DueDate & _
+            ". We understand that oversights happen, and we appreciate your prompt attention to this matter." & vbCrLf & vbCrLf
+
+            .InsertAfter "Please arrange for the payment at your earliest convenience. If you have already processed the payment, kindly disregard this notice. Should you require any further details or have any questions, feel free to reach out to us." & vbCrLf & vbCrLf
+
+            .InsertAfter "Payment Details:" & vbCrLf
+            .InsertAfter "Amount Pending: Rs." & PendingAmt & vbCrLf
+            .InsertAfter "Due Date: " & DueDate & vbCrLf & vbCrLf
+
+            .InsertAfter "Thank you for your cooperation." & vbCrLf & vbCrLf
+
+            .InsertAfter "Best regards," & vbCrLf
+            .InsertAfter "Skill Course" & vbCrLf
+
+        End With
+
+        rngEnd = wdDoc.Content.End - 1
+
+        'Create Temporary document
+        Set tempDoc = wdApp.Documents.Add
+
+        wdDoc.Range(rngStart, rngEnd).Copy
+        tempDoc.Range.Paste
+
+        tempDoc.ExportAsFixedFormat _
+            OutputFileName:=SaveFolder & "\" & Replace(CustomerName, " ", "_") & ".pdf", _
+            ExportFormat:=17
+
+        tempDoc.Close False
+
+        'Insert Page Break except last record
+        If i <> lastRow Then
+            wdDoc.Range(wdDoc.Content.End - 1).InsertBreak 7
+        End If
+
+    Next i
+
+    MsgBox "All PDFs Generated Successfully!"
+
+End Sub
