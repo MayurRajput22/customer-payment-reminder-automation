@@ -93,6 +93,10 @@ Project screenshots are available inside the **Screenshots** folder.
 
 ## 👨‍💻 Author
 
-**Mayur Rajput**
+*Mayur Rajput*
+
+B.Pharm + MBA (Integrated) Student | NMIMS
+
+Passionate about Excel VBA, Power BI, Data Analytics, Business Intelligence, and Process Automation.
 
 GitHub: https://github.com/MayurRajput22
