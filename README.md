@@ -20,11 +20,6 @@ The automation generates personalized payment reminder letters, converts them in
 
 ---
 
-## 📸 Project Preview
-
-![Project Preview](project-preview.png)
-
-
 
 ## 🛠 Tools Used
 
